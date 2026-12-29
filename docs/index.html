@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Driving-School TDC/PDC Course Register · Open MSME</title>
+<meta name="description" content="A free, offline course register for Philippine driving schools: enrol students, schedule sessions, log hours per module with instructor sign-off, and issue the school's own serial-numbered completion record with a QR check code only when the logged hours and days meet the rules.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> TDC/PDC Course Register <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Driving schools · Philippines</p>
+    <h1>A course register for driving schools that will not certify hours that are not there</h1>
+    <p class="lede">No one gets a student permit without a 15-hour Theoretical Driving Course, and the practical course is counted per licence code. This keeps enrolments, sessions, instructor sign-offs and your own serial-numbered completion records in one append-only register on your own machine, ready for an LTO inspection.</p>
+    <div class="who">
+      <span class="pill">LTO-accredited driving schools</span>
+      <span class="pill reg">LTO MC JMT-2023-2390 (as reported)</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Enrol</h3><p>Students with their LTMS client ID; one enrolment per course, and one practical course per licence code. A fee above your cap is saved with a warning.</p></div>
+      <div class="feat"><h3>Schedule</h3><p>Sessions with a date, time, module, instructor and, for the practical course, a vehicle. An instructor or vehicle not valid on that date, or already booked, is refused.</p></div>
+      <div class="feat"><h3>Log and sign off</h3><p>Minutes each student actually attended. They count only after the instructor who taught the session signs them off.</p></div>
+      <div class="feat"><h3>Issue</h3><p>Your school's own completion record, with the next serial in the series and a QR check code, only when every rule is met.</p></div>
+      <div class="feat"><h3>Verify</h3><p>Paste what a phone camera reads from the QR code. The register says whether the serial is live, voided, unknown, or does not match.</p></div>
+      <div class="feat"><h3>Show the inspector</h3><p>Instructors and vehicles with their validity, the hour log, the serial register with every void, and a hash chain that shows whether the file was changed outside the tool.</p></div>
+    </div>
+
+    <p><strong>It decides one thing carefully: may a record be issued?</strong> It adds up only hours that are logged, not voided, and signed off by the session's instructor. It counts at most the per-day cap (8 hours by default for the theoretical course), counts the separate days, and checks each module's own minimum if you set one. It refuses if the LTMS client ID is missing, the school's accreditation has lapsed, or the course rules have not been confirmed by you. Every refusal says which rule and by how much.</p>
+
+    <p><strong>Nothing is edited or deleted.</strong> A mistake is corrected by voiding the entry, with a reason, and logging it again. A voided serial stays in the register and is never reused. Each entry carries the SHA-256 hash of the one before it, so a line changed or removed in the data file shows up as a break at that entry, and no record can be issued until a good backup is put back.</p>
+
+    <h2>Worked example (made up)</h2>
+    <p>The names and numbers below are invented to show the arithmetic. Use your own.</p>
+    <p>A student is enrolled in the theoretical course. Two sessions: 27 December, 08:00 to 15:00, and 28 December, 08:00 to 16:00.</p>
+    <ul>
+      <li>Day one: 15:00 − 08:00 = 7 h = 420 min. Under the 8 h cap, all of it counts.</li>
+      <li>Day two: 16:00 − 08:00 = 8 h = 480 min. Exactly at the cap, all of it counts.</li>
+      <li>Total 420 + 480 = 900 min = 15 h, on 2 separate days. The rule is at least 15 h on at least 2 days, so once both entries are signed off the record can be issued.</li>
+    </ul>
+    <p>A second student attended 6 h 30 min on day one and missed day two: 390 min counted, 900 − 390 = 510 min = 8 h 30 min short, on 1 day. The tool says exactly that, and will not issue.</p>
+    <p>If the first student had sat one 15-hour day instead, only 8 h would count (the cap) on 1 day: two reasons to refuse, both named.</p>
+    <p>A fee typed as <code>1,200</code> is stored as 120,000 centavos and is above the reported ₱1,000 cap, so it is saved with a warning. A fee typed as <code>1,2</code> is refused: a comma is only read as a thousands separator.</p>
+
+    <h2>The rules it checks against</h2>
+    <p>The LTO's own website could not be read by an automated check when this tool was built, so every figure below rests on press reports of the 2023 circular and on 2026 guides. The tool ships them <strong>unconfirmed</strong>: no record can be issued until someone at the school checks them against the circular in force, edits any that differ, and saves them as confirmed, with their name. Each issued record keeps a copy of the rule it was judged against.</p>
+    <ul>
+      <li><strong>Theoretical Driving Course: 15 hours, over two days (7 hours then 8 hours)</strong>, from 15 April 2023, LTO Memorandum Circular JMT-2023-2390 as reported by <a href="https://www.topgear.com.ph/features/feature-articles/lto-driving-school-fees-explainer-a2619-20230323">Top Gear Philippines</a>. The tool's 8-hour daily cap comes from that split.</li>
+      <li><strong>Practical Driving Course: at least 8 hours per licence code, over at least 2 days</strong> for light and heavy vehicles; a motorcycle course may be done in 1 day when the instructor finds the student already has the knowledge (same source). The tool asks for that finding as a written entry before it accepts one day.</li>
+      <li><strong>Fee caps: ₱1,000 theoretical; ₱2,500 / ₱4,000 / ₱8,000 practical for motorcycle / light / heavy</strong>, from 15 April 2023 (<a href="https://newsinfo.inquirer.net/1746466/lto-to-impose-cap-on-driving-schools-fees-starting-april-15">Inquirer</a>, <a href="https://sulit.ph/driving-school-fees-philippines-lto-price-cap-2026/">sulit.ph, 2026</a>). A higher fee warns; it does not block.</li>
+      <li><strong>Licence codes per category</strong>: A, A1 motorcycle; B, B1, B2 light; C, D, CE heavy. BE (light articulated) is placed under light; the fee-cap reports do not say which group it is in. All editable.</li>
+    </ul>
+    <p>The tool carries no curriculum. You type your school's approved module list, and sessions are logged against it.</p>
+
+    <h2>Install &amp; run</h2>
+    <pre tabindex="0"># needs Go 1.25 or later; no other dependency
+git clone https://github.com/sreenivas-sadhu-prabhakara/lto-driving-school-tdc-pdc-course
+cd lto-driving-school-tdc-pdc-course
+go build -o tdc-pdc-register .
+./tdc-pdc-register -addr 127.0.0.1:8080 -data ./lto-driving-school-tdc-pdc-course-data.json
+# then open http://127.0.0.1:8080
+
+go test ./...</pre>
+    <p>Start in <strong>Accreditation register</strong> (school, instructors, vehicles), then <strong>Rules</strong> (modules, check and confirm the figures), then add students.</p>
+
+    <h2>Related tools</h2>
+    <p>For a certificate anyone can check offline with your published key, without your register, see <a href="https://sreenivas-sadhu-prabhakara.github.io/verifiable-cert-issuer/">Verifiable Skill Certificate Issuer</a>. For attendance with QR and selfie proof, see <a href="https://sreenivas-sadhu-prabhakara.github.io/audit-grade-attendance-qr-selfie/">Audit-Grade Attendance</a>.</p>
+
+    <div class="note">
+      <p><strong>This is not the LTO certificate.</strong> The official TDC and PDC certificates are issued through the LTO's LTMS. This tool prints the school's own completion record, says so on the paper and inside the QR code, and talks to no government system. It does not make the school, a student or anyone else compliant or accredited.</p>
+      <p>It knows only what was typed into it. Hours typed wrongly and signed off stay wrong; a check code proves a paper matches the register, not that the register is true. Confirm every figure with the LTO before relying on it.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

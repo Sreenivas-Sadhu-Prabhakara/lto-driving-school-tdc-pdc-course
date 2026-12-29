@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>School completion record · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> TDC/PDC Course Register <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="./">Register</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="btnrow"><button class="btn primary" type="button" id="print">Print</button></div>
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+  <article class="paper" id="paper" hidden>
+    <p class="paper-warn" id="r-not-lto"></p>
+    <p class="paper-void" id="r-void" hidden></p>
+    <h1 id="r-school"></h1>
+    <p class="paper-sub" id="r-school-sub"></p>
+    <h2 id="r-title"></h2>
+    <p class="paper-body">This is to record that</p>
+    <p class="paper-name" id="r-name"></p>
+    <p class="paper-body" id="r-body"></p>
+    <dl class="kv paper-kv" id="r-kv"></dl>
+    <div class="paper-foot">
+      <img id="r-qr" alt="QR code holding this record's serial and check code" width="160" height="160">
+      <div>
+        <p class="mono" id="r-serial"></p>
+        <p class="mono" id="r-check"></p>
+        <p class="paper-small">Scan with any phone camera to read the serial and check code. The school confirms them against its own register; nothing is looked up online.</p>
+      </div>
+    </div>
+    <div class="sign">
+      <div><span class="line-sign"></span>Instructor</div>
+      <div><span class="line-sign"></span>School head</div>
+    </div>
+  </article>
+</main>
+<script src="assets/ui.js"></script>
+<script src="assets/record.js"></script>
+</body>
+</html>

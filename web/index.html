@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Driving-School TDC/PDC Course Register · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> TDC/PDC Course Register <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Driving schools · Philippines</p>
+    <h1>Driving-school course register for the LTO theoretical and practical courses</h1>
+    <p class="lede">Enrol students, schedule sessions, log each student's hours per module with the instructor's sign-off, and issue your school's own serial-numbered completion record only when the hours and days are really there. The instructor and vehicle register is kept ready for an LTO inspection.</p>
+    <div class="who">
+      <span class="pill">LTO-accredited driving schools</span>
+      <span class="pill reg">LTO MC JMT-2023-2390 (as reported)</span>
+      <span class="pill">Runs on your machine · nothing sent to LTMS</span>
+    </div>
+  </section>
+
+  <p class="banner bad" id="chain-banner" role="alert" hidden></p>
+  <p class="banner warn" id="rules-banner" hidden></p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="students" aria-pressed="true">Students</button>
+    <button type="button" data-tab="schedule" aria-pressed="false">Schedule</button>
+    <button type="button" data-tab="hours" aria-pressed="false">Hours &amp; sign-off</button>
+    <button type="button" data-tab="records" aria-pressed="false">Completion records</button>
+    <button type="button" data-tab="register" aria-pressed="false">Accreditation register</button>
+    <button type="button" data-tab="rules" aria-pressed="false">Rules</button>
+    <button type="button" data-tab="history" aria-pressed="false">History</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── students ───────── -->
+  <section class="card panel" id="panel-students">
+    <h2>Students and enrolments</h2>
+    <div class="cols2">
+      <form id="student-form" autocomplete="off" class="sub-card">
+        <h3>Add a student</h3>
+        <div class="field">
+          <label for="st-name">Full name <span class="hint">as it is on the student's ID</span></label>
+          <div class="inp"><input type="text" id="st-name" required placeholder="Surname, Given name M."></div>
+        </div>
+        <div class="field">
+          <label for="st-ltms">LTMS client ID <span class="hint">from the student's LTMS account; needed before a record is issued</span></label>
+          <div class="inp"><input type="text" id="st-ltms" placeholder="as shown in LTMS"></div>
+        </div>
+        <div class="btnrow"><button class="btn primary" type="submit">Add student</button></div>
+      </form>
+      <form id="enrol-form" autocomplete="off" class="sub-card">
+        <h3>Enrol in a course</h3>
+        <div class="field">
+          <label for="en-student">Student</label>
+          <select id="en-student" required></select>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="en-course">Course</label>
+            <select id="en-course">
+              <option value="TDC">Theoretical (TDC)</option>
+              <option value="PDC">Practical (PDC)</option>
+            </select>
+          </div>
+          <div class="field" id="en-code-field" hidden>
+            <label for="en-code">Licence code</label>
+            <select id="en-code"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="en-fee">Fee charged <span class="hint">pesos, e.g. 1,000 or 1000.00</span></label>
+          <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="en-fee" inputmode="decimal" placeholder="0.00"></div>
+          <p class="hint" id="en-cap"></p>
+        </div>
+        <div class="btnrow"><button class="btn primary" type="submit">Enrol</button></div>
+      </form>
+    </div>
+
+    <h3 class="sub">Enrolments</h3>
+    <div class="field narrow">
+      <label for="en-filter">Show</label>
+      <select id="en-filter">
+        <option value="open">Not yet issued</option>
+        <option value="ready">Ready to issue</option>
+        <option value="issued">Issued</option>
+        <option value="all">All</option>
+      </select>
+    </div>
+    <div id="enrol-list" class="list"></div>
+    <p class="empty" id="enrol-empty" hidden>No enrolments here yet. Add a student, then enrol them in a course.</p>
+  </section>
+
+  <!-- ───────── schedule ───────── -->
+  <section class="card panel" id="panel-schedule" hidden>
+    <h2>Schedule a session</h2>
+    <form id="session-form" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="ss-course">Course</label>
+          <select id="ss-course">
+            <option value="TDC">Theoretical (TDC)</option>
+            <option value="PDC-motorcycle">Practical, motorcycle</option>
+            <option value="PDC-light">Practical, light vehicle</option>
+            <option value="PDC-heavy">Practical, heavy vehicle</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ss-module">Module</label>
+          <select id="ss-module"></select>
+        </div>
+        <div class="field">
+          <label for="ss-date">Date</label>
+          <div class="inp"><input type="date" id="ss-date" required></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="ss-start">Starts</label>
+          <div class="inp"><input type="time" id="ss-start" required value="08:00"></div>
+        </div>
+        <div class="field">
+          <label for="ss-end">Ends</label>
+          <div class="inp"><input type="time" id="ss-end" required value="12:00"></div>
+        </div>
+        <div class="field">
+          <label for="ss-ins">Instructor</label>
+          <select id="ss-ins" required></select>
+        </div>
+      </div>
+      <div class="field" id="ss-plate-field" hidden>
+        <label for="ss-plate">Vehicle</label>
+        <select id="ss-plate"></select>
+      </div>
+      <p class="hint">The tool refuses an instructor not accredited for this course on that date, a vehicle of the wrong category or with lapsed registration, and an instructor or vehicle already booked at that time.</p>
+      <div class="btnrow"><button class="btn primary" type="submit">Schedule</button></div>
+    </form>
+
+    <h3 class="sub">Sessions, latest first</h3>
+    <div id="session-list" class="list"></div>
+    <p class="empty" id="session-empty" hidden>No sessions scheduled yet.</p>
+  </section>
+
+  <!-- ───────── hours ───────── -->
+  <section class="card panel" id="panel-hours" hidden>
+    <h2>Log hours for a session</h2>
+    <div class="field">
+      <label for="h-session">Session <span class="hint">sessions dated today or earlier</span></label>
+      <select id="h-session"></select>
+    </div>
+    <div id="h-students" class="list"></div>
+    <p class="hint">Type the time each student actually attended, as hours (7) or hours and minutes (7:30). A student who missed part of the session gets less. One entry per student per session; to change one, void it and log it again.</p>
+
+    <h3 class="sub">Waiting for the instructor's sign-off</h3>
+    <p class="hint">Hours count towards a course only once the instructor who taught the session has signed them off. Hand the screen to the instructor for this step.</p>
+    <div id="signoff-list" class="list"></div>
+    <p class="empty" id="signoff-empty" hidden>Nothing is waiting for sign-off.</p>
+  </section>
+
+  <!-- ───────── records ───────── -->
+  <section class="card panel" id="panel-records" hidden>
+    <h2>Completion records</h2>
+    <p class="note" id="not-lto"></p>
+    <h3 class="sub">Ready to issue</h3>
+    <div id="ready-list" class="list"></div>
+    <p class="empty" id="ready-empty" hidden>No enrolment meets every rule yet. The Students tab shows what each one is missing.</p>
+
+    <h3 class="sub">Serial register</h3>
+    <p class="hint">Every serial ever issued, in order. A voided serial stays here with its reason and is never used again.</p>
+    <div id="cert-list" class="list"></div>
+    <p class="empty" id="cert-empty" hidden>No records issued yet.</p>
+
+    <h3 class="sub">Verify a record</h3>
+    <form id="verify-form" autocomplete="off">
+      <div class="field">
+        <label for="verify-text">Paste the text a phone camera shows for the QR code, or type the serial and check code from the paper</label>
+        <textarea id="verify-text" rows="3" placeholder="PREFIX-TDC-2026-000001  ABCD-1234-EF56"></textarea>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Verify against this register</button></div>
+    </form>
+    <div id="verify-out"></div>
+  </section>
+
+  <!-- ───────── accreditation register ───────── -->
+  <section class="card panel" id="panel-register" hidden>
+    <h2>Accreditation register</h2>
+    <div id="chain-status"></div>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/export/hours.csv">Hour log (CSV)</a>
+      <a class="btn ghost" href="api/export/records.csv">Serial register (CSV)</a>
+      <a class="btn ghost" href="api/export/instructors.csv">Instructors (CSV)</a>
+      <a class="btn ghost" href="api/export/vehicles.csv">Vehicles (CSV)</a>
+      <a class="btn ghost" href="api/export/register.json">Full register backup</a>
+    </div>
+
+    <h3 class="sub">The school</h3>
+    <form id="school-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="sc-name">School name</label>
+          <div class="inp"><input type="text" id="sc-name" required></div>
+        </div>
+        <div class="field">
+          <label for="sc-accr">LTO accreditation no.</label>
+          <div class="inp"><input type="text" id="sc-accr"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="sc-until">Accreditation valid until</label>
+          <div class="inp"><input type="date" id="sc-until"></div>
+        </div>
+        <div class="field">
+          <label for="sc-prefix">Serial prefix <span class="hint">2–10 letters/digits</span></label>
+          <div class="inp"><input type="text" id="sc-prefix" required placeholder="ABC"></div>
+        </div>
+        <div class="field">
+          <label for="sc-address">Address</label>
+          <div class="inp"><input type="text" id="sc-address"></div>
+        </div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save school details</button></div>
+    </form>
+
+    <h3 class="sub">Instructors</h3>
+    <div id="ins-list" class="list"></div>
+    <form id="ins-form" autocomplete="off" class="sub-card">
+      <h3 id="ins-form-title">Add an instructor</h3>
+      <input type="hidden" id="ins-id">
+      <div class="row3">
+        <div class="field">
+          <label for="ins-name">Name</label>
+          <div class="inp"><input type="text" id="ins-name" required></div>
+        </div>
+        <div class="field">
+          <label for="ins-accr">LTO accreditation no.</label>
+          <div class="inp"><input type="text" id="ins-accr" required></div>
+        </div>
+        <div class="field">
+          <label for="ins-until">Accredited until</label>
+          <div class="inp"><input type="date" id="ins-until" required></div>
+        </div>
+      </div>
+      <fieldset class="checks">
+        <legend>Accredited to teach</legend>
+        <label><input type="checkbox" name="teaches" value="TDC"> Theoretical (TDC)</label>
+        <label><input type="checkbox" name="teaches" value="PDC-motorcycle"> Practical, motorcycle</label>
+        <label><input type="checkbox" name="teaches" value="PDC-light"> Practical, light vehicle</label>
+        <label><input type="checkbox" name="teaches" value="PDC-heavy"> Practical, heavy vehicle</label>
+      </fieldset>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save instructor</button>
+        <button class="btn ghost" type="button" id="ins-cancel" hidden>Cancel edit</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Training vehicles</h3>
+    <div id="veh-list" class="list"></div>
+    <form id="veh-form" autocomplete="off" class="sub-card">
+      <h3>Add or update a vehicle</h3>
+      <div class="row3">
+        <div class="field">
+          <label for="veh-plate">Plate no. <span class="hint">same plate updates it</span></label>
+          <div class="inp"><input type="text" id="veh-plate" required></div>
+        </div>
+        <div class="field">
+          <label for="veh-cat">Category</label>
+          <select id="veh-cat">
+            <option value="motorcycle">Motorcycle</option>
+            <option value="light">Light vehicle</option>
+            <option value="heavy">Heavy vehicle</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="veh-until">Registration valid until</label>
+          <div class="inp"><input type="date" id="veh-until" required></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="veh-desc">Make, model, transmission</label>
+          <div class="inp"><input type="text" id="veh-desc"></div>
+        </div>
+        <div class="field">
+          <label class="inline"><input type="checkbox" id="veh-dual"> Dual controls fitted</label>
+        </div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save vehicle</button></div>
+    </form>
+  </section>
+
+  <!-- ───────── rules ───────── -->
+  <section class="card panel" id="panel-rules" hidden>
+    <h2>Course rules the tool checks against</h2>
+    <p class="note">The LTO's own site could not be read when this tool was built. These figures come from 2023 press reports of LTO Memorandum Circular JMT-2023-2390 and from 2026 guides; each one shows where it was read. Check them against the circular in force, change any that differ, and confirm them. <strong>No completion record can be issued until you do.</strong></p>
+    <div id="rules-status"></div>
+    <form id="rules-form" autocomplete="off">
+      <div class="field narrow">
+        <label for="r-from">Rules in force from</label>
+        <div class="inp"><input type="date" id="r-from" required></div>
+      </div>
+      <div id="rules-courses"></div>
+      <label class="inline"><input type="checkbox" id="r-moto1"> A motorcycle practical course may finish in one day when the instructor records that the student already has the knowledge</label>
+
+      <h3 class="sub">Licence codes per category</h3>
+      <div class="row3">
+        <div class="field"><label for="r-codes-motorcycle">Motorcycle</label><div class="inp"><input type="text" id="r-codes-motorcycle"></div></div>
+        <div class="field"><label for="r-codes-light">Light</label><div class="inp"><input type="text" id="r-codes-light"></div></div>
+        <div class="field"><label for="r-codes-heavy">Heavy</label><div class="inp"><input type="text" id="r-codes-heavy"></div></div>
+      </div>
+      <p class="hint">Separate codes with spaces. BE is placed under light by default; the fee-cap reports do not say which group it belongs to.</p>
+
+      <h3 class="sub">Modules</h3>
+      <p class="hint">The tool carries no curriculum. Type your school's approved modules, one per line; add <code>| hours</code> to give a module its own minimum, e.g. <code>Road signs | 2</code>. Sessions are logged against these names.</p>
+      <div class="row2">
+        <div class="field">
+          <label for="r-tdc-mods">Theoretical course modules</label>
+          <textarea id="r-tdc-mods" rows="6"></textarea>
+        </div>
+        <div class="field">
+          <label for="r-pdc-mods">Practical course modules</label>
+          <textarea id="r-pdc-mods" rows="6"></textarea>
+        </div>
+      </div>
+
+      <fieldset class="confirm">
+        <legend>Confirmation</legend>
+        <label class="inline"><input type="checkbox" id="r-confirm"> I have checked every figure above against the LTO circular in force</label>
+        <div class="row2">
+          <div class="field"><label for="r-by">Checked by</label><div class="inp"><input type="text" id="r-by"></div></div>
+          <div class="field"><label for="r-note">Checked against <span class="hint">circular number, date</span></label><div class="inp"><input type="text" id="r-note"></div></div>
+        </div>
+      </fieldset>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save rules</button>
+        <button class="btn ghost" type="button" id="r-defaults">Reset to the reported figures</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── history ───────── -->
+  <section class="card panel" id="panel-history" hidden>
+    <h2>History</h2>
+    <p class="hint">Every entry ever made, newest first. Nothing is edited or deleted: a correction is a new entry that voids an earlier one. Each entry is linked to the one before it by a SHA-256 hash, so an entry changed or removed in the file shows up as a break.</p>
+    <div id="log-list" class="list"></div>
+    <p class="empty" id="log-empty" hidden>Nothing recorded yet.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your register stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
