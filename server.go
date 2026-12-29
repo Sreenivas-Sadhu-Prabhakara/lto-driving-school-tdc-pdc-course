@@ -238,7 +238,7 @@ func (s *Server) handleEntry(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleVerify(w http.ResponseWriter, r *http.Request) {
 	var v school.Verification
-	s.store.Read(func(l *school.Log, _ school.ChainReport) { v = school.Replay(l).Verify(r.URL.Query().Get("text")) })
+	s.store.Read(func(l *school.Log, _ school.ChainReport) { v = l.VerifyRecord(r.URL.Query().Get("text")) })
 	writeJSON(w, http.StatusOK, v)
 }
 

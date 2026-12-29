@@ -511,3 +511,38 @@ func TestMotorcycleOneDayNeedsARecordedFinding(t *testing.T) {
 	light := f.enrol("P7", PDC, "B", 0)
 	f.refuse(Entry{Kind: KFinding, Finding: &Finding{EnrolmentID: light, InstructorID: "I4", Note: "x"}}, "only to a motorcycle")
 }
+
+// Review: with the chain broken at an edited void, Verify still said "valid".
+// A register that does not verify must not vouch for any record.
+func TestBrokenChainCannotVouchForARecord(t *testing.T) {
+	f := newFixture(t)
+	c := issue(f, f.tdcTwoDays())
+	if v := f.l.VerifyRecord(QRText(c)); v.Status != "valid" {
+		t.Fatalf("intact register: %+v", v)
+	}
+	f.add(Entry{Kind: KVoid, Ref: f.state().Certs[0].Seq, Reason: "issued in error"})
+	raw, _ := json.Marshal(f.l)
+	var edited Log
+	_ = json.Unmarshal(raw, &edited)
+	edited.Entries[len(edited.Entries)-1].Ref = 1 // the void now points at the school entry
+	if v := Replay(&edited).Verify(QRText(c)); v.Status != "valid" {
+		t.Fatalf("setup: the edited void should revive the record in a plain replay, got %s", v.Status)
+	}
+	if v := edited.VerifyRecord(QRText(c)); v.Status != "unverifiable" || !strings.Contains(v.Message, "does not verify") {
+		t.Fatalf("a broken register vouched for a record: %+v", v)
+	}
+	if v := edited.VerifyRecord(c.Serial); v.Status != "unverifiable" {
+		t.Fatalf("serial alone on a broken register: %+v", v)
+	}
+}
+
+// Review: a rules version "in force from" a later date was applied at once.
+func TestRulesDatedAfterTodayAreRefused(t *testing.T) {
+	f := newFixture(t)
+	r := f.state().Rules
+	r.EffectiveFrom = "2027-06-01"
+	r.TDC.MinMinutes = 600
+	f.refuse(Entry{Kind: KRules, Rules: &r}, "dated after today")
+	r.EffectiveFrom = DateOf(f.now)
+	f.add(Entry{Kind: KRules, Rules: &r})
+}

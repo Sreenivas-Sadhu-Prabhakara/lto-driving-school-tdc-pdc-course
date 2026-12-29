@@ -484,7 +484,7 @@
       clear(out);
       var level = v.status === "valid" ? "yes" : v.status === "no-check" ? "unknown" : "no";
       var box = el("div", "verdict " + level);
-      var title = { valid: "In the register, check code matches", "no-check": "In the register, check code not given", void: "VOIDED record", altered: "Does NOT match the register", unknown: "Not in this register", unreadable: "No serial found" }[v.status];
+      var title = { valid: "In the register, check code matches", "no-check": "In the register, check code not given", void: "VOIDED record", altered: "Does NOT match the register", unknown: "Not in this register", unreadable: "No serial found", unverifiable: "Register file broken: cannot verify" }[v.status];
       append(box, el("div", "k", "Verification"), el("div", "v", title), el("div", "sub", v.message));
       if (v.record) {
         var c = v.record.cert, dl = el("dl", "kv");
@@ -505,7 +505,7 @@
     var v = el("div", "verdict " + (state.chain.ok ? "yes" : "no"));
     append(v, el("div", "k", "Register file"),
       el("div", "v", state.chain.ok ? "Hash chain verifies" : "Hash chain BROKEN"),
-      el("div", "sub", state.chain.ok ? state.chain.entries + " entries, each linked to the one before by SHA-256. This shows the file has not been edited outside the tool since it was written; it does not show the entries were true." : state.chain.problem));
+      el("div", "sub", state.chain.ok ? state.chain.entries + " entries, each linked to the one before by SHA-256. This shows no entry up to the last one was changed, inserted or removed by a plain edit of the file. Entries cut from the end of the file leave no break, so note this count. It does not show the entries were true." : state.chain.problem));
     cs.appendChild(v);
 
     if (state.hasSchool && !document.activeElement.closest("#school-form")) {

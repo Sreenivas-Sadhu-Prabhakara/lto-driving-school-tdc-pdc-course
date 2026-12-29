@@ -132,6 +132,18 @@ var (
 	checkRe  = regexp.MustCompile(`(?i)\b[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}\b`)
 )
 
+// VerifyRecord is Verify against the register as it stands. A register whose
+// hash chain does not verify cannot vouch for a record: an edited void would
+// otherwise let a voided serial read as live.
+func (l *Log) VerifyRecord(text string) Verification {
+	v := Replay(l).Verify(text)
+	if rep := l.Verify(); !rep.OK && (v.Status == "valid" || v.Status == "no-check") {
+		v.Status = "unverifiable"
+		v.Message = fmt.Sprintf("The register file does not verify (%s): it was changed outside this tool, so it cannot vouch for serial %s. Put a good backup back and verify again.", rep.Problem, v.Serial)
+	}
+	return v
+}
+
 // Verify reads the text of a scanned QR code, or a serial and check code typed
 // by hand, and looks it up in this school's register. Only a record that is in
 // the register, not voided, and whose check code matches reads as valid.

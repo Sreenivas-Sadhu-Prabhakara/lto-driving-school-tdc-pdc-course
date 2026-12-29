@@ -73,6 +73,9 @@ func Append(l *Log, in Entry, now time.Time) (Entry, []string, error) {
 			return Entry{}, nil, err
 		}
 		d, _ := ParseDate(r.EffectiveFrom)
+		if d > today { // the latest version applies at once; a future date would print on records issued before it
+			return Entry{}, nil, fmt.Errorf("rules in force from %s are dated after today (%s): a saved version applies at once, so save it on the day it takes effect", d, today)
+		}
 		r.EffectiveFrom = d
 		r.ConfirmedBy = strings.TrimSpace(r.ConfirmedBy)
 		// Modules that sessions were logged under must still exist, or their hours would silently stop counting.

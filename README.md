@@ -13,7 +13,7 @@ A course register for Philippine driving schools that run the LTO Theoretical Dr
 - **Verify** a record by pasting the QR text or typing the serial and check code: live, voided, unknown, altered, or check code missing.
 - **Keep the accreditation register**: school, instructors and vehicles with their validity dates, CSV exports of the hour log, serial register, instructors and vehicles, and a full JSON backup.
 
-Everything is one append-only log. Nothing is edited or deleted: a correction voids an entry (with a reason) and logs a new one, and a voided serial is never reused. Totals are recomputed from the log every time. Each entry stores the SHA-256 hash of the one before it, under the version tag `lto-ds-entry-v1`. **Accreditation register → Register file** re-walks the chain and names the first entry that was changed, inserted or removed. While the chain is broken, no record can be issued.
+Everything is one append-only log. Nothing is edited or deleted: a correction voids an entry (with a reason) and logs a new one, and a voided serial is never reused. Totals are recomputed from the log every time. Each entry stores the SHA-256 hash of the one before it, under the version tag `lto-ds-entry-v1`. **Accreditation register → Register file** re-walks the chain and names the first entry that was changed, inserted or removed. Entries cut from the end of the file leave no break, so note the entry count it shows. While the chain is broken, no record can be issued and Verify answers "cannot verify", never "valid".
 
 ## Who it's for
 
@@ -56,7 +56,8 @@ Everything sits in the one JSON file given by `-data`, written with permissions 
 - **It is not the LTO certificate.** The official TDC/PDC certificates are issued through the LTO's LTMS. This tool prints the school's own completion record, and says so at the top of the paper and in the first line of the QR code. It does not upload to LTMS.
 - **QR verify is local.** The QR holds plain text (disclaimer, school, serial, course, student name, hours, check code; not the LTMS ID). Any phone can read it. Only the school's own copy of this tool can say whether it matches the register. There is no public verify URL. For a certificate third parties can check offline with a public key, see the sibling [Verifiable Skill Certificate Issuer](https://sreenivas-sadhu-prabhakara.github.io/verifiable-cert-issuer/).
 - **Sign-off is not authenticated.** The instructor signs off on the school's machine. The tool records which instructor's sign-off was entered, but it has no per-instructor PIN or signature. Anyone at the keyboard can enter it.
-- **The hash chain shows the file was not edited outside the tool.** It does not show that what was typed was true, and someone who rewrites the whole file and re-hashes it would not be detected.
+- **The hash chain shows the file was not edited outside the tool.** It does not show that what was typed was true, and someone who rewrites the whole file and re-hashes it would not be detected. Neither would entries cut from the end of the file: removing a trailing void would make that voided record read as live again. Note the entry count shown under Register file, for example at each inspection.
+- A rules version takes effect when it is saved, so its "in force from" date cannot be after today.
 - "Today" is the date on the machine running the tool, in its own time zone.
 - It makes no one compliant, accredited or eligible. Confirm every figure with the LTO.
 

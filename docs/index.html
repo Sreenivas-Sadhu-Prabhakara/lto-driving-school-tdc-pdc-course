@@ -49,7 +49,7 @@
 
     <p><strong>It decides one thing carefully: may a record be issued?</strong> It adds up only hours that are logged, not voided, and signed off by the session's instructor. It counts at most the per-day cap (8 hours by default for the theoretical course), counts the separate days, and checks each module's own minimum if you set one. It refuses if the LTMS client ID is missing, the school's accreditation has lapsed, or the course rules have not been confirmed by you. Every refusal says which rule and by how much.</p>
 
-    <p><strong>Nothing is edited or deleted.</strong> A mistake is corrected by voiding the entry, with a reason, and logging it again. A voided serial stays in the register and is never reused. Each entry carries the SHA-256 hash of the one before it, so a line changed or removed in the data file shows up as a break at that entry, and no record can be issued until a good backup is put back.</p>
+    <p><strong>Nothing is edited or deleted.</strong> A mistake is corrected by voiding the entry, with a reason, and logging it again. A voided serial stays in the register and is never reused. Each entry carries the SHA-256 hash of the one before it, so a line changed, inserted or removed in the data file shows up as a break at that entry. Lines cut from the very end leave no break, so note the entry count the register shows, and no record can be issued until a good backup is put back.</p>
 
     <h2>Worked example (made up)</h2>
     <p>The names and numbers below are invented to show the arithmetic. Use your own.</p>
